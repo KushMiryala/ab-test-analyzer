@@ -17,6 +17,13 @@ python -m abtest.cli --a-visitors 200 --a-conversions 20 --b-visitors 200 --b-co
 ```
 Add `--json` for machine-readable output, `--alpha` to change the significance level, `--mde` to set the relative lift used in the power check.
 
+## Multiple variants
+Testing several variants against one control inflates false positives, so per-test verdicts get corrected (Benjamini-Hochberg by default, Bonferroni available):
+```bash
+python -m abtest.cli --control 3000:300 --variant weak:3000:345 --variant strong:3000:390 --correction bonferroni
+```
+The readout reports each variant's corrected verdict and names any variant that looked significant before correction but did not survive it.
+
 ## Method
 Two-proportion z-test (pooled standard error) with a two-sided p-value; unpooled confidence interval for the difference; per-arm sample size from the classic normal-approximation power formula. The normal inverse CDF is computed by bisection, so there are zero dependencies.
 
@@ -27,5 +34,4 @@ python -m unittest discover -s tests
 
 ## Roadmap
 - Sequential testing (alpha spending) for tests that are checked daily
-- Multiple-variant correction (Bonferroni / BH)
 - Bayesian option with probability-to-be-best
