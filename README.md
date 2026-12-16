@@ -24,6 +24,25 @@ python -m abtest.cli --control 3000:300 --variant weak:3000:345 --variant strong
 ```
 The readout reports each variant's corrected verdict and names any variant that looked significant before correction but did not survive it.
 
+## Planned interim checks
+If you will check a two-arm test before its final read, set the number and timing
+of checks in advance. Pass cumulative counts from the start of the test:
+
+```bash
+python -m abtest.cli --a-visitors 1000 --a-conversions 100 --b-visitors 1000 --b-conversions 130 --looks 5 --look 1
+```
+
+The overall 5% alpha is split across five looks (1% per look). This example has
+a nominal p-value of about 0.036, so it does not cross the stopping boundary.
+`--json` reports the threshold, nominal p-value and which arm, if any, crossed
+it. The final look uses the same adjusted threshold. The Bonferroni allocation
+is conservative and does not require successive looks to be independent,
+provided each per-look p-value is valid. The z-test is asymptotic; it gives no decision if any
+expected cell count under the null is below five. Use one independent outcome
+per randomized unit. The CLI does not store past looks or enforce the plan. Do
+not add checks, reset the counts or change the plan after seeing the results.
+This adjustment does not cover multiple variants, metrics, or segments.
+
 ## Method
 Two-proportion z-test (pooled standard error) with a two-sided p-value; unpooled confidence interval for the difference; per-arm sample size from the classic normal-approximation power formula. The normal inverse CDF is computed by bisection, so there are zero dependencies.
 
@@ -33,5 +52,4 @@ python -m unittest discover -s tests
 ```
 
 ## Roadmap
-- Sequential testing (alpha spending) for tests that are checked daily
 - Bayesian option with probability-to-be-best
